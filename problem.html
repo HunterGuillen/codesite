@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Problem</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
   <style>
+    .CodeMirror { border: 1px solid #999; height: 260px; font-size: 15px; }
+    .cm-s-default .cm-type { color: #0057d8; font-weight: bold; }  /* int, boolean, String */
     body { font-family: Arial, sans-serif; margin: 20px; max-width: 700px; }
     textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 15px; }
     button { margin-top: 8px; padding: 6px 24px; }
@@ -23,6 +26,10 @@
 
   <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
   <script src="problems.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
   <script>
     const button = document.getElementById("go");
     const status = document.getElementById("status");
@@ -38,6 +45,15 @@
     document.getElementById("examples").textContent = problem.tests
       .slice(0, 3).map(t => t[0] + " should give " + t[1]).join("\n");
 
+    // Turn the plain text box into a Java code editor
+    const editor = CodeMirror.fromTextArea(document.getElementById("code"), {
+      mode: "text/x-java",
+      lineNumbers: true,
+      indentUnit: 2,
+      autoCloseBrackets: true,
+      matchBrackets: true
+    });
+
     const tests = problem.tests.map(([call, expected]) =>
       `check(${JSON.stringify(call)}, new Main().${call}, ${expected});`).join("\n");
 
@@ -48,10 +64,14 @@
 
       // Wrap the visitor's method in a complete Java program
       const program = "public class Main { " +
-        document.getElementById("code").value + `
+        editor.getValue() + `
         static void check(String call, Object got, Object expected) {
-          System.out.println((java.util.Objects.equals(got, expected) ? "PASS  " : "FAIL  ") +
-            call + " expected " + expected + ", got " + got);
+          System.out.println((java.util.Objects.deepEquals(got, expected) ? "PASS  " : "FAIL  ") +
+            call + " expected " + show(expected) + ", got " + show(got));
+        }
+        static String show(Object value) {
+          String s = java.util.Arrays.deepToString(new Object[]{ value });
+          return s.substring(1, s.length() - 1);
         }
         public static void main(String[] args) { ${tests} }
       }`;

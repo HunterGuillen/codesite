@@ -21,6 +21,21 @@
   font-size: 22px;
   font-weight: bold;
   }
+  /* one column per section, side by side */
+  body { background: #f4f6f8; margin-left: 40px; margin-right: 40px; }
+  #list { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+  .column {
+    flex: 1; min-width: 220px;
+    background: white; border-radius: 10px; padding: 0 20px 10px;
+    border-top: 6px solid #3b6ea8;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  h3 { font-size: 18px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  .Easy { color: #1e7d32; }
+  .Medium { color: #a35b00; }
+  .Hard { color: #b3261e; }
+  li a { color: #1f3d66; text-decoration: none; }
+  li a:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -46,17 +61,36 @@
   <p style = "margin-top: -450px;font-size: 26px">
     Pick a problem:
   </p>
-  <ul id="list"></ul>
+  <div id="list"></div>
 
   <script src="problems.js"></script>
   <script>
-    for (const p of problems) {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = "problem.html?name=" + p.name;
-      link.textContent = p.name;
-      item.append(link);
-      document.getElementById("list").append(item);
+    // To add a section, add its name here
+    const sections = ["Basic", "Logic", "Array", "Loops"];
+    const levels = ["Easy", "Medium", "Hard"];
+    const list = document.getElementById("list");
+
+    function add(parent, tag, text) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    for (const section of sections) {
+      const column = add(list, "div", "");
+      column.className = "column";
+      add(column, "h2", section);
+      for (const level of levels) {
+        const matches = problems.filter(p => p.section === section && p.level === level);
+        if (matches.length === 0) continue;
+        add(column, "h3", level).className = level;
+        const ul = add(column, "ul", "");
+        for (const p of matches) {
+          const link = add(add(ul, "li", ""), "a", p.name);
+          link.href = "problem.html?name=" + p.name;
+        }
+      }
     }
   </script>
 </body>
