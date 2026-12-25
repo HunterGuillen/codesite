@@ -32,4 +32,16 @@ const problems = [
       ['isEven(0)', 'true']
     ]
   }
+  ,
+  {
+    name: "isScienceWorking",
+    text: "Monkeys use chemicals all the time to support banana farm growth. If the bananas are growing, the science is working. Unless the chemicals leak, then the science is not working. Return true if the science is working. ",
+    starter: "public boolean isScienceWorking(boolean bananasGrowing, boolean chemicalsLeaking) {\n  \n}",
+    tests: [
+      ['isScienceWorking(true, true)', 'false'],
+      ['isScienceWorking(true, false)', 'true'],
+      ['isScienceWorking(false, true)', 'false'],
+      ['isScienceWorking(false, false)', 'false']
+    ]
+  }
 ];
