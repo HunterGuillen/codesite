@@ -109,7 +109,7 @@ const problems = [
     name: "ageLoop",
     section: "Loops", level: "Easy",
     text: "Make a for loop that increments a new int variable n times, where the final return value is the age of a newborn after n years.",
-    starter: "public int ageLoop(int n) {\n  \n}",
+    starter: "public int ageLoop(int n) {\n  int age = 0;  \n  \n}",
     tests: [
       ['ageLoop(10)', '10'],
       ['ageLoop(58)', '58'],
