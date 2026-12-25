@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Problem</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; max-width: 700px; }
+    textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 15px; }
+    button { margin-top: 8px; padding: 6px 24px; }
+  </style>
+</head>
+<body>
+  <a href="index.html">Back to problems</a>
+  <h1 id="name"></h1>
+  <p id="text"></p>
+  <pre id="examples"></pre>
+
+  <textarea id="code" rows="10" spellcheck="false"></textarea>
+  <button id="go">Go</button>
+  <p id="status"></p>
+  <pre id="console"></pre>
+
+  <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+  <script src="problems.js"></script>
+  <script>
+    const button = document.getElementById("go");
+    const status = document.getElementById("status");
+    let javaReady;
+
+    // Show the problem named in the address, e.g. problem.html?name=sumDouble
+    const wanted = new URLSearchParams(location.search).get("name");
+    const problem = problems.find(p => p.name === wanted) || problems[0];
+    document.title = problem.name;
+    document.getElementById("name").textContent = problem.name;
+    document.getElementById("text").textContent = problem.text;
+    document.getElementById("code").value = problem.starter;
+    document.getElementById("examples").textContent = problem.tests
+      .slice(0, 3).map(t => t[0] + " should give " + t[1]).join("\n");
+
+    const tests = problem.tests.map(([call, expected]) =>
+      `check(${JSON.stringify(call)}, new Main().${call}, ${expected});`).join("\n");
+
+    button.onclick = async function () {
+      button.disabled = true;
+      status.textContent = "Running... (the first time can be slow)";
+      document.getElementById("console").textContent = "";
+
+      // Wrap the visitor's method in a complete Java program
+      const program = "public class Main { " +
+        document.getElementById("code").value + `
+        static void check(String call, Object got, Object expected) {
+          System.out.println((java.util.Objects.equals(got, expected) ? "PASS  " : "FAIL  ") +
+            call + " expected " + expected + ", got " + got);
+        }
+        public static void main(String[] args) { ${tests} }
+      }`;
+
+      try {
+        javaReady = javaReady || cheerpjInit({ version: 17 });
+        await javaReady;
+        cheerpOSAddStringFile("/str/Main.java", program);
+        const failed = await cheerpjRunMain("com.sun.tools.javac.Main", "",
+          "-d", "/files/", "/str/Main.java");
+        if (failed) {
+          status.textContent = "Your code did not compile:";
+        } else {
+          await cheerpjRunMain("Main", "/files/");
+          status.textContent = "Results:";
+        }
+      } catch (error) {
+        status.textContent = "Something went wrong: " + error;
+      }
+      button.disabled = false;
+    };
+  </script>
+</body>
+</html>

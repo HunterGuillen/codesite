@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Code Practice</title>
+  <style>body { font-family: Arial, sans-serif; margin: 20px; }</style>
+</head>
+<body>
+  <h1>My Code Practice</h1>
+  <p>Pick a problem:</p>
+  <ul id="list"></ul>
+
+  <script src="problems.js"></script>
+  <script>
+    for (const p of problems) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = "problem.html?name=" + p.name;
+      link.textContent = p.name;
+      item.append(link);
+      document.getElementById("list").append(item);
+    }
+  </script>
+</body>
+</html>
