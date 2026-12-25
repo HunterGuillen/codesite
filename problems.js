@@ -51,7 +51,7 @@ const problems = [
   ,
   {
     name: "countBugs",
-    section: "Logic", level: "Medium",
+    section: "Logic", level: "Easy",
     text: "Bugs (\u{1F41B} \u{1F41B} \u{1F41B}) must be counted everyday. They like to hang out in groups. Given a number of groups of bugs, and the amount of bugs in each group, return the total number of bugs. Unless it is not day time, then return 0, because all the bugs will be sleeping. ",
     starter: "public int countBugs(boolean isDay, int bugGroups, int bugsPerGroup) {\n  \n}",
     tests: [
@@ -103,6 +103,18 @@ const problems = [
       ['reverseArray(new int[]{1, 2, 3})', 'new int[]{3, 2, 1}'],
       ['reverseArray(new int[]{5})', 'new int[]{5}'],
       ['reverseArray(new int[]{})', 'new int[]{}']
+    ]
+  },
+  {
+    name: "ageLoop",
+    section: "Loops", level: "Easy",
+    text: "Make a for loop that increments a new int variable n times, where the final return value is the age of a newborn after n years.",
+    starter: "public int ageLoop(int n) {\n  \n}",
+    tests: [
+      ['ageLoop(10)', '10'],
+      ['ageLoop(58)', '58'],
+      ['ageLoop(0)', '0'],
+      ['ageLoop(1000)', '1000']
     ]
   },
   {

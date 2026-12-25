@@ -86,6 +86,10 @@
           status.textContent = "Your code did not compile:";
         } else {
           await cheerpjRunMain("Main", "/files/");
+          const output = document.getElementById("console");
+          output.textContent = output.textContent
+            .replace(/^PASS/gm, "✅ PASS")
+            .replace(/^FAIL/gm, "❌ FAIL");
           status.textContent = "Results:";
         }
       } catch (error) {
