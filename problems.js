@@ -44,4 +44,16 @@ const problems = [
       ['isScienceWorking(false, false)', 'false']
     ]
   }
+  ,
+  {
+    name: "countBugs",
+    text: "Bugs (\u{1F41B} \u{1F41B} \u{1F41B}) must be counted everyday. They like to hang out in groups. Given a number of groups of bugs, and the amount of bugs in each group, return the total number of bugs. Unless it is not day time, then return 0, because all the bugs will be sleeping. ",
+    starter: "public int countBugs(boolean isDay, int bugGroups, int bugsPerGroup) {\n  \n}",
+    tests: [
+      ['countBugs(false, 4, 5)', '0'],
+      ['countBugs(true, 4, 5)', '20'],
+      ['countBugs(true, 1, 100)', '100'],
+      ['countBugs(true, 10, 1)', '10']
+    ]
+  }
 ];
