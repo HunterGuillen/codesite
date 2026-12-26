@@ -87,29 +87,32 @@
     margin: 4px 8px; padding: 4px 8px; background: white;
     border: 2px solid; border-color: #555 #fff #fff #555;
   }
+  /* room for the spinning border */
+  body {
+    margin: 0; padding: 90px; position: relative;
+    box-sizing: border-box; min-height: 100vh;
+  }
+  #progressbox { top: 90px; right: 90px; }
+  .spinner {
+    position: absolute; width: 60px; height: 60px; object-fit: contain;
+    pointer-events: none; animation: spin 4s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 700px) {
+    body { padding: 60px 50px; }
+    .spinner { width: 34px; height: 34px; }
+  }
+  html { overflow-x: hidden; }
+  body { overflow: hidden; }
 </style>
 </head>
 <body>
   <h1>PRACTICE JAVA</h1>
   
-  <p  style="margin-bottom: 0;white-space: pre-wrap; display: inline-block; transform: scaleY(0.45); transform-origin: top left;font-weight: bold;">
-          __,__<br>
- .--.  .-"     "-.  .--.<br>
-/ .. \/  .-. .-.  \/ .. \<br>
-                           <br>
-| |  '|  /   Y   \  |'  | |<br>
-| \   \  \ 0 | 0 /  /   / |<br>
- \ '- ,\.-"`` ``"-./, -' /<br>
- `'-' /_   ^ ^   _\ '-'`<br>
-                          <br>
-      |  \._   _./  |<br>
-      \   \ `~` /   /<br>
-       '._ '-=-' _.'<br>
-          '~---~'<br>
-                 <br>
-  </p>
+  <img src="monkey.png" alt="Monkey" style="display: block; width: 220px; height: 380px; object-fit: contain;">
+  
 
-  <p style = "margin-top: -450px;font-size: 26px">
+  <p style="font-size: 26px">
     Pick a problem:
   </p>
   <p id="progressbox">
@@ -166,6 +169,40 @@
 
     // Refresh the marks when someone returns with the Back button
     window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+  </script>
+  <script>
+    const IMAGE = "spinner.png";   // your picture's file name
+    const GAP = 100;               // rough space between pictures, in pixels
+
+    function drawBorder() {
+      document.querySelectorAll(".spinner").forEach(img => img.remove());
+      const size = window.innerWidth <= 700 ? 34 : 60;
+      const right = document.body.offsetWidth - size - 8;
+      const bottom = document.body.offsetHeight - size - 8;
+      const across = Math.max(1, Math.round((right - 8) / GAP));
+      const down = Math.max(1, Math.round((bottom - 8) / GAP));
+
+      function place(x, y) {
+        const img = document.createElement("img");
+        img.src = IMAGE;
+        img.alt = "";
+        img.className = "spinner";
+        img.style.left = x + "px";
+        img.style.top = y + "px";
+        document.body.append(img);
+      }
+      for (let i = 0; i <= across; i++) {      // top and bottom
+        const x = 8 + i * (right - 8) / across;
+        place(x, 8);
+        place(x, bottom);
+      }
+      for (let i = 1; i < down; i++) {         // left and right
+        const y = 8 + i * (bottom - 8) / down;
+        place(8, y);
+        place(right, y);
+      }
+    }
+    new ResizeObserver(drawBorder).observe(document.body);
   </script>
 </body>
 </html>
