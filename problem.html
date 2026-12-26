@@ -21,6 +21,7 @@
 
   <textarea id="code" rows="10" spellcheck="false"></textarea>
   <button id="go">Go</button>
+  <button id="reset">Reset code</button>
   <p id="status"></p>
   <pre id="console"></pre>
 
@@ -54,6 +55,18 @@
       matchBrackets: true
     });
 
+    // Saving: bring back this browser's code, then save every change
+    const codeKey = "code:" + problem.name;
+    const saved = localStorage.getItem(codeKey);
+    if (saved !== null) editor.setValue(saved);
+    editor.on("change", () => localStorage.setItem(codeKey, editor.getValue()));
+
+    document.getElementById("reset").onclick = function () {
+      if (!confirm("Replace your code with the starting code?")) return;
+      editor.setValue(problem.starter);
+      localStorage.removeItem(codeKey);
+    };
+
     const tests = problem.tests.map(([call, expected]) =>
       `check(${JSON.stringify(call)}, new Main().${call}, ${expected});`).join("\n");
 
@@ -86,11 +99,16 @@
           status.textContent = "Your code did not compile:";
         } else {
           await cheerpjRunMain("Main", "/files/");
+          status.textContent = "Results:";
           const output = document.getElementById("console");
+          const passes = output.textContent.match(/^PASS/gm) || [];
+          if (passes.length === problem.tests.length) {
+            localStorage.setItem("solved:" + problem.name, "yes");
+            status.textContent = "Solved! Results:";
+          }
           output.textContent = output.textContent
             .replace(/^PASS/gm, "✅ PASS")
             .replace(/^FAIL/gm, "❌ FAIL");
-          status.textContent = "Results:";
         }
       } catch (error) {
         status.textContent = "Something went wrong: " + error;

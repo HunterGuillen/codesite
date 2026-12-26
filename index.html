@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Code Practice</title>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
   <style>
   body {
     font-family: Arial, sans-serif;
@@ -36,6 +37,56 @@
   .Hard { color: #b3261e; }
   li a { color: #1f3d66; text-decoration: none; }
   li a:hover { text-decoration: underline; }
+  /* retro progress box, top right */
+  #progressbox {
+    position: absolute; top: 16px; right: 16px; margin: 0; padding: 8px 12px;
+    font: bold 16px "Courier New", monospace;
+    background: #c0c0c0; color: black;
+    border: 3px solid; border-color: #fff #555 #555 #fff;
+  }
+  #meter {
+    -webkit-appearance: none; appearance: none;
+    width: 160px; height: 18px; vertical-align: middle;
+    background: white; border: 2px solid; border-color: #555 #fff #fff #555;
+  }
+  #meter::-webkit-progress-bar { background: white; }
+  #meter::-webkit-progress-value {
+    background: repeating-linear-gradient(90deg, #000080 0 10px, white 10px 12px);
+  }
+  #meter::-moz-progress-bar {
+    background: repeating-linear-gradient(90deg, #000080 0 10px, white 10px 12px);
+  }
+  #reset {
+    font: inherit; background: #c0c0c0; color: black; cursor: pointer;
+    border: 3px solid; border-color: #fff #555 #555 #fff;
+  }
+  #reset:active { border-color: #555 #fff #fff #555; }
+  @media (max-width: 700px) { #progressbox { position: static; margin-bottom: 16px; } }
+  /* retro font for everything except the problem links */
+  body, #progressbox { font-family: "VT323", monospace; }
+  p[style*="scaleY"] { font-family: Arial, sans-serif; }  /* keep the monkey's shape */
+  #progressbox { font-size: 20px; font-weight: normal; }
+
+  /* old-style windows for each section */
+  body { background: #008080; color: black; }
+  body > h1, body > p:not(#progressbox) { color: white; }
+  .column {
+    background: #c0c0c0; border-radius: 0; box-shadow: 3px 3px 0 #000;
+    padding: 3px 3px 10px;
+    border: 3px solid; border-color: #fff #555 #555 #fff;
+  }
+  .column h2 {
+    margin: 0; padding: 4px 10px; font-weight: normal;
+    background: #000080; color: white;
+  }
+  .column h3 {
+    margin: 12px 8px 0; padding: 0; border: 0;
+    font-size: 26px; font-weight: normal;
+  }
+  .column ul {
+    margin: 4px 8px; padding: 4px 8px; background: white;
+    border: 2px solid; border-color: #555 #fff #fff #555;
+  }
 </style>
 </head>
 <body>
@@ -60,6 +111,10 @@
 
   <p style = "margin-top: -450px;font-size: 26px">
     Pick a problem:
+  </p>
+  <p id="progressbox">
+    <progress id="meter"></progress> <span id="count"></span>
+    <button id="reset">Reset all progress</button>
   </p>
   <div id="list"></div>
 
@@ -89,9 +144,28 @@
         for (const p of matches) {
           const link = add(add(ul, "li", ""), "a", p.name);
           link.href = "problem.html?name=" + p.name;
+          if (localStorage.getItem("solved:" + p.name)) link.textContent += " ✅";
         }
       }
     }
+
+    // Progress meter
+    const solved = problems.filter(p => localStorage.getItem("solved:" + p.name)).length;
+    const meter = document.getElementById("meter");
+    meter.max = problems.length;
+    meter.value = solved;
+    document.getElementById("count").textContent = solved + " of " + problems.length + " solved";
+
+    document.getElementById("reset").onclick = function () {
+      if (!confirm("Erase all saved code and solved marks on this browser?")) return;
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith("code:") || key.startsWith("solved:")) localStorage.removeItem(key);
+      }
+      location.reload();
+    };
+
+    // Refresh the marks when someone returns with the Back button
+    window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
   </script>
 </body>
 </html>
